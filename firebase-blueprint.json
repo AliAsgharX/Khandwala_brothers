@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Industrial metal product category displayed as a dedicated storefront page",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "standard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["pipes", "fittings", "sheets", "valves", "custom"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "standard",
+        "title",
+        "description",
+        "iconKey",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Industrial metal product line with technical specifications and photos",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "standard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "sizeRange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "mtcStandard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "specs": {
+          "type": "array"
+        },
+        "grades": {
+          "type": "array"
+        },
+        "finishes": {
+          "type": "array"
+        },
+        "applications": {
+          "type": "array"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "galleryImages": {
+          "type": "array"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "categoryId",
+        "code",
+        "standard",
+        "name",
+        "summary",
+        "sizeRange",
+        "mtcStandard",
+        "specs",
+        "grades",
+        "finishes",
+        "applications",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RfqSubmission": {
+      "title": "RfqSubmission",
+      "description": "Formal Request for Quotation record submitted by an authenticated buyer",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "boq": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["email", "whatsapp", "both"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "referenceCode",
+        "name",
+        "boq",
+        "channel",
+        "ownerUid",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable catalog categories created and managed by authenticated editors or admins"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product lines with specs and images managed by authenticated editors or admins"
+    },
+    "/rfqs/{rfqId}": {
+      "schema": { "$ref": "#/entities/RfqSubmission" },
+      "description": "Private RFQ submissions containing buyer contact PII restricted to owner or admin"
+    }
+  }
+}

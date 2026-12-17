@@ -1,0 +1,203 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'aliasgharpm89@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategoryData(data) {
+      return data.id is string && isValidId(data.id)
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 24
+        && data.standard is string && data.standard.size() >= 1 && data.standard.size() <= 64
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && data.iconKey in ['pipes', 'fittings', 'sheets', 'valves', 'custom']
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 250000))
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategoryCreate(data) {
+      return data.keys().hasAll([
+        'id', 'code', 'standard', 'title', 'description', 'iconKey', 'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'code', 'standard', 'title', 'description', 'iconKey', 'imageUrl', 'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && isValidCategoryData(data);
+    }
+
+    function isValidCategoryUpdate(data) {
+      return data.keys().hasAll([
+        'id', 'code', 'standard', 'title', 'description', 'iconKey', 'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'code', 'standard', 'title', 'description', 'iconKey', 'imageUrl', 'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && isValidCategoryData(data);
+    }
+
+    function isValidProductData(data) {
+      return data.id is string && isValidId(data.id)
+        && data.categoryId is string && isValidId(data.categoryId)
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 24
+        && data.standard is string && data.standard.size() >= 1 && data.standard.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && data.sizeRange is string && data.sizeRange.size() >= 1 && data.sizeRange.size() <= 300
+        && data.mtcStandard is string && data.mtcStandard.size() >= 1 && data.mtcStandard.size() <= 200
+        && data.specs is list && data.specs.size() <= 8
+        && (data.specs.size() == 0 || data.specs[0] is string)
+        && data.grades is list && data.grades.size() <= 12
+        && (data.grades.size() == 0 || data.grades[0] is string)
+        && data.finishes is list && data.finishes.size() <= 10
+        && (data.finishes.size() == 0 || data.finishes[0] is string)
+        && data.applications is list && data.applications.size() <= 10
+        && (data.applications.size() == 0 || data.applications[0] is string)
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 250000))
+        && (!('galleryImages' in data) || (data.galleryImages is list && data.galleryImages.size() <= 4 && (data.galleryImages.size() == 0 || data.galleryImages[0] is string)))
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductCreate(data) {
+      return data.keys().hasAll([
+        'id', 'categoryId', 'code', 'standard', 'name', 'summary', 'sizeRange', 'mtcStandard',
+        'specs', 'grades', 'finishes', 'applications', 'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'categoryId', 'code', 'standard', 'name', 'summary', 'sizeRange', 'mtcStandard',
+        'specs', 'grades', 'finishes', 'applications', 'imageUrl', 'galleryImages',
+        'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && isValidProductData(data);
+    }
+
+    function isValidProductUpdate(data) {
+      return data.keys().hasAll([
+        'id', 'categoryId', 'code', 'standard', 'name', 'summary', 'sizeRange', 'mtcStandard',
+        'specs', 'grades', 'finishes', 'applications', 'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'categoryId', 'code', 'standard', 'name', 'summary', 'sizeRange', 'mtcStandard',
+        'specs', 'grades', 'finishes', 'applications', 'imageUrl', 'galleryImages',
+        'createdByUid', 'createdAt', 'updatedAt'
+      ])
+      && isValidProductData(data);
+    }
+
+    function isValidRfqData(data) {
+      return data.keys().hasAll(['id', 'referenceCode', 'name', 'boq', 'channel', 'ownerUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'referenceCode', 'name', 'company', 'email', 'phone', 'boq', 'channel', 'ownerUid', 'createdAt'])
+        && data.id is string && isValidId(data.id)
+        && data.referenceCode is string && data.referenceCode.size() >= 1 && data.referenceCode.size() <= 32
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && (!('company' in data) || (data.company is string && data.company.size() <= 120))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 140))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && data.boq is string && data.boq.size() >= 1 && data.boq.size() <= 4000
+        && data.channel in ['email', 'whatsapp', 'both']
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidCategoryCreate(incoming())
+        && incoming().id == categoryId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidCategoryUpdate(incoming())
+        && (isAdmin() || existing().createdByUid == request.auth.uid)
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'standard', 'title', 'description', 'iconKey', 'imageUrl', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn()
+        && isValidId(categoryId)
+        && (isAdmin() || existing().createdByUid == request.auth.uid);
+    }
+
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isSignedIn()
+        && isValidId(productId)
+        && isValidProductCreate(incoming())
+        && incoming().id == productId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          incoming().categoryId in ['pipes', 'sheets', 'fittings', 'bars'] ||
+          exists(/databases/$(database)/documents/categories/$(incoming().categoryId))
+        );
+      allow update: if isSignedIn()
+        && isValidId(productId)
+        && isValidProductUpdate(incoming())
+        && (isAdmin() || existing().createdByUid == request.auth.uid)
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoryId', 'code', 'standard', 'name', 'summary', 'sizeRange', 'mtcStandard',
+          'specs', 'grades', 'finishes', 'applications', 'imageUrl', 'galleryImages', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn()
+        && isValidId(productId)
+        && (isAdmin() || existing().createdByUid == request.auth.uid);
+    }
+
+    match /rfqs/{rfqId} {
+      allow get: if isValidId(rfqId) && (isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(rfqId)
+        && isValidRfqData(incoming())
+        && incoming().id == rfqId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

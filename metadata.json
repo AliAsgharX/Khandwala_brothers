@@ -1,0 +1,6 @@
+{
+  "name": "Khandwala Brothers",
+  "description": "Industrial stainless steel and aluminum stockholding — mill-certified ASTM, AISI, and EN grade pipes, sheets, plates, fittings, and valves since 1972.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
